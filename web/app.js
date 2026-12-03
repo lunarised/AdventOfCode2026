@@ -23,6 +23,7 @@ const elements = {
   downloadSource: document.querySelector("#download-source"),
 };
 
+const assetVersion = new URL(import.meta.url).search;
 const drafts = new Map();
 const samples = new Map();
 let days = [];
@@ -33,6 +34,12 @@ let worker = null;
 let engineReady = false;
 let running = false;
 let requestId = 0;
+
+function assetUrl(path) {
+  const url = new URL(path, import.meta.url);
+  url.search = assetVersion;
+  return url;
+}
 
 function labelFor(id) {
   return id === "day00" ? "Starter demo" : `Day ${id.slice(3)}`;
@@ -86,7 +93,7 @@ function startWorker() {
   engineReady = false;
   elements.runButton.disabled = true;
   setEngineStatus("Loading WebAssembly…");
-  worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  worker = new Worker(assetUrl("./worker.js"), { type: "module" });
   worker.onmessage = ({ data }) => {
     if (data.type === "ready") {
       engineReady = true;
@@ -182,7 +189,7 @@ async function selectDay(id) {
     : "Paste your puzzle input below and run the compiled C++ solution.";
   elements.input.value = drafts.get(id) ?? samples.get(id) ?? "";
   elements.sourceFilename.textContent = `${id}.cpp`;
-  elements.downloadSource.href = `./${day.source}`;
+  elements.downloadSource.href = assetUrl(day.source).href;
   elements.downloadSource.download = `${id}.cpp`;
   elements.sourceCode.textContent = "Loading source…";
   elements.sourceMessage.textContent = "";
@@ -193,7 +200,7 @@ async function selectDay(id) {
   history.replaceState(null, "", url);
 
   try {
-    const response = await fetch(`./${day.source}`);
+    const response = await fetch(assetUrl(day.source));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const code = await response.text();
     if (selectedDay.id !== id) return;
@@ -243,12 +250,12 @@ elements.copySource.addEventListener("click", async () => {
 
 async function initialize() {
   try {
-    const response = await fetch("./days.json");
+    const response = await fetch(assetUrl("./days.json"));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     ({ days, totalDays } = await response.json());
     await Promise.all(days.filter(({ sample }) => sample).map(async (day) => {
       try {
-        const sampleResponse = await fetch(`./${day.sample}`);
+        const sampleResponse = await fetch(assetUrl(day.sample));
         if (sampleResponse.ok) samples.set(day.id, await sampleResponse.text());
       } catch {
         // A missing optional sample leaves the input box empty.
