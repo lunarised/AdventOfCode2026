@@ -45,15 +45,13 @@ Copy the **contents** of `build/web/hugo/` into the root of the lunarised.com Hu
 cmake -E copy_directory build/web/hugo /path/to/lunarised.com
 ```
 
-Then run `hugo server` in the website repository and open `/aoc/`. Hugo uses its existing `head.html`, `header.html`, and `footer.html` partials; the puzzle stylesheet only styles the workbench. Add `<a href="/aoc/">Advent of Code</a>` to the website repository's `layouts/partials/header.html` to show the new page in the site's navigation.
-
-The website's normal Hugo build produces the pages for nginx. Until the website deployment workflow is configured, rebuild this package and copy it into the website source whenever solutions change.
+Then run `hugo server` in the website repository and open `/aoc/`. Hugo uses its existing `head.html`, `header.html`, and `footer.html` partials; the puzzle stylesheet only styles the workbench. The website repository already has the Advent of Code navigation link. This copy step is for local preview; the live site is built automatically.
 
 ## GitHub automation
 
 This project lives at [lunarised/advent-of-code-2026](https://github.com/lunarised/advent-of-code-2026) on the `main` branch. Push a new day here; you do not need to commit its generated files to the website repository.
 
-The workflow in `.github/workflows/notify-website.yml` requests a lunarised.com rebuild after a push to this repository's `main` branch. Its `SITE_DISPATCH_TOKEN` secret has access to the private `lunarised/lunarised.com` repository. The website workflow must accept the `aoc-updated` `repository_dispatch` event, check out both repositories, build this project with Emscripten, copy `build/web/hugo/` into the website checkout, build Hugo, and deploy the result. The dispatch workflow alone does not deploy the site.
+The workflow in `.github/workflows/notify-website.yml` sends an `aoc-updated` event to the private `lunarised/lunarised.com` repository after a push to `main`. Its `SITE_DISPATCH_TOKEN` secret authorizes that event. The website workflow then runs on the web server, checks out both repositories, builds the WebAssembly package with Emscripten, overlays its Hugo files, builds the site, and publishes it to nginx. A new day needs only a commit and push in this repository.
 
 The AoC repository is public, so the website workflow can check it out without a separate credential. Keep personal inputs in the ignored `inputs/` directory.
 
