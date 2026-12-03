@@ -1,0 +1,347 @@
+/* Hugo supplies the page, site navigation, typography, and main colours. */
+.aoc-page,
+.aoc-page * {
+  box-sizing: border-box;
+}
+
+.aoc-page button,
+.aoc-page textarea {
+  font: inherit;
+}
+
+.aoc-page button {
+  cursor: pointer;
+}
+
+.aoc-page :focus-visible {
+  outline: 2px solid #472440;
+  outline-offset: 3px;
+}
+
+.aoc-page {
+  --aoc-ink: #472440;
+  --aoc-heading: #363023;
+  --aoc-panel: #a4a496;
+  --aoc-light: #b8b8aa;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 20px 45px;
+}
+
+.aoc-page h1,
+.aoc-page h2 {
+  color: var(--aoc-heading);
+  font-family: "Square Serif", Palatino, "Palatino Linotype", serif;
+}
+
+.aoc-page h1 {
+  margin: 6px 0 8px;
+  font-size: clamp(2.4rem, 5vw, 64px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.aoc-page .intro {
+  max-width: 770px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.aoc-page .content {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 5vw, 50px) 45px;
+  background: var(--aoc-panel);
+}
+
+.aoc-page section + section {
+  margin-top: 34px;
+  padding-top: 28px;
+  border-top: 2px solid var(--aoc-heading);
+}
+
+.aoc-page .section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.aoc-page .section-heading h2,
+.aoc-page .results-section h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.aoc-page .progress-count {
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.aoc-page .progress-track {
+  height: 3px;
+  margin-bottom: 18px;
+  background: #7c7c6c;
+}
+
+.aoc-page .progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--aoc-ink);
+}
+
+.aoc-page .demo-day,
+.aoc-page .day-tile {
+  border: 1px solid var(--aoc-heading);
+  border-radius: 0;
+  background: var(--aoc-light);
+  color: var(--aoc-ink);
+}
+
+.aoc-page .demo-day {
+  margin-bottom: 12px;
+  padding: 7px 12px;
+}
+
+.aoc-page .day-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.aoc-page .day-tile {
+  min-width: 0;
+  min-height: 43px;
+  padding: 4px;
+}
+
+.aoc-page .demo-day:hover:not(:disabled),
+.aoc-page .day-tile:hover:not(:disabled),
+.aoc-page .demo-day.is-active,
+.aoc-page .day-tile.is-active {
+  background: var(--aoc-ink);
+  color: var(--aoc-light);
+}
+
+.aoc-page .day-tile:disabled {
+  opacity: .44;
+}
+
+.aoc-page .runner-description {
+  margin: 0 0 20px;
+}
+
+.aoc-page .engine-status {
+  padding: 2px 8px;
+  border: 1px solid #7c7c6c;
+  background: var(--aoc-light);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.aoc-page .engine-status[data-state="error"],
+.aoc-page .run-message[data-state="error"] {
+  color: #7a2435;
+}
+
+.aoc-page .field-label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+
+.aoc-page textarea {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  padding: 12px;
+  resize: vertical;
+  border: 2px solid var(--aoc-heading);
+  border-radius: 0;
+  background: var(--aoc-light);
+  color: var(--aoc-heading);
+  font: 15px/1.5 Consolas, "Liberation Mono", monospace;
+}
+
+.aoc-page textarea:focus {
+  outline: 2px solid var(--aoc-ink);
+  outline-offset: 2px;
+}
+
+.aoc-page .input-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.aoc-page .file-button {
+  position: relative;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aoc-page .file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.aoc-page .file-button:focus-within {
+  outline: 2px solid var(--aoc-ink);
+  outline-offset: 3px;
+}
+
+.aoc-page .text-button,
+.aoc-page .source-download {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--aoc-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aoc-page .run-button {
+  margin-left: auto;
+  padding: 6px 15px;
+  border: 2px solid var(--aoc-heading);
+  border-radius: 0;
+  background: var(--aoc-heading);
+  color: #e0e0d5;
+}
+
+.aoc-page .run-button:hover:not(:disabled) {
+  background: var(--aoc-ink);
+  border-color: var(--aoc-ink);
+}
+
+.aoc-page .run-button:disabled {
+  opacity: .55;
+}
+
+.aoc-page .privacy-note,
+.aoc-page .run-message,
+.aoc-page .source-message {
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+
+.aoc-page .result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.aoc-page .result-card {
+  min-width: 0;
+  min-height: 105px;
+  padding: 12px 15px;
+  border: 1px solid var(--aoc-heading);
+  background: var(--aoc-light);
+}
+
+.aoc-page .result-card > span {
+  display: block;
+  font-weight: bold;
+}
+
+.aoc-page .result-card output {
+  display: block;
+  margin-top: 11px;
+  color: var(--aoc-heading);
+  font: 20px/1.4 Consolas, "Liberation Mono", monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.aoc-page .source-actions {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.aoc-page .code-frame {
+  border: 1px solid var(--aoc-heading);
+}
+
+.aoc-page .code-titlebar {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--aoc-heading);
+  background: #7c7c6c;
+  color: var(--aoc-heading);
+  font: 14px/1.4 Consolas, "Liberation Mono", monospace;
+}
+
+.aoc-page pre {
+  max-height: 560px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  background: var(--aoc-light);
+  color: var(--aoc-heading);
+  font: 14px/1.5 Consolas, "Liberation Mono", monospace;
+  tab-size: 2;
+}
+
+.aoc-page .source-message {
+  min-height: 1.4em;
+}
+
+.aoc-page .source-more {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.aoc-page .credit {
+  max-width: 980px;
+  margin: 14px auto 0;
+  font-size: 15px;
+}
+
+@media (max-width: 700px) {
+  .aoc-page .day-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .aoc-page {
+    padding: 18px 12px 35px;
+  }
+
+  .aoc-page .section-heading {
+    display: block;
+  }
+
+  .aoc-page .section-heading > :last-child:not(:first-child) {
+    margin-top: 8px;
+  }
+
+  .aoc-page .day-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .aoc-page .input-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .aoc-page .run-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .aoc-page .result-grid {
+    grid-template-columns: 1fr;
+  }
+}

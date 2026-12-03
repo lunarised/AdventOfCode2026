@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {{ partial "head.html" . }}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="My Advent of Code 2026 solutions in C++, running in the browser.">
+  <title>{{ .Title }} | lunarised.com</title>
+  <link rel="stylesheet" href="/aoc/style.css">
+  <script type="module" src="/aoc/app.js"></script>
+</head>
+<body>
+  {{ partial "header.html" . }}
+  <main class="aoc-page">
+    <h1>{{ .Title }}</h1>
+    <p class="intro">I'm writing this year's solutions in C++. Pick a day, paste your input, and run it here. The source is further down the page.</p>
+
+    <div class="content">
+      <section class="calendar-panel" aria-labelledby="calendar-title">
+        <div class="section-heading">
+          <h2 id="calendar-title">Days</h2>
+          <div id="progress-count" class="progress-count">0 <span>/ 12</span></div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
+        <div id="day-list" class="day-list" aria-label="Available solutions"></div>
+      </section>
+
+      <section class="runner-panel" aria-labelledby="runner-title">
+        <div class="section-heading">
+          <h2 id="runner-title">Starter demo</h2>
+          <span id="engine-status" class="engine-status" role="status">Loading WebAssemblyâ€¦</span>
+        </div>
+        <p id="runner-description" class="runner-description">A small example to check the setup before you add your first puzzle solution.</p>
+        <label class="field-label" for="puzzle-input">Input</label>
+        <textarea id="puzzle-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="input-help"></textarea>
+        <div class="input-actions">
+          <label class="file-button" for="input-file">Load a text file<input id="input-file" type="file" accept=".txt,text/plain"></label>
+          <button id="clear-input" class="text-button" type="button">Clear</button>
+          <button id="run-button" class="run-button" type="button" disabled>Run solution</button>
+        </div>
+        <p id="input-help" class="privacy-note">Your input stays in this browser. Ctrl/âŒ˜ + Enter runs the solution.</p>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <h2 id="results-title">Answers</h2>
+        <div class="result-grid">
+          <div class="result-card"><span>Part one</span><output id="part-one">â€”</output></div>
+          <div class="result-card"><span>Part two</span><output id="part-two">â€”</output></div>
+        </div>
+        <p id="run-message" class="run-message" role="status" aria-live="polite">Run the solution to see its answers.</p>
+      </section>
+
+      <section class="source-panel" id="source" aria-labelledby="source-title">
+        <div class="section-heading">
+          <h2 id="source-title">Source code</h2>
+          <div class="source-actions">
+            <button id="copy-source" class="text-button" type="button">Copy</button>
+            <a id="download-source" class="source-download" href="#" download>Download .cpp</a>
+          </div>
+        </div>
+        <div class="code-frame">
+          <div class="code-titlebar"><span id="source-filename">day00.cpp</span><span>C++20</span></div>
+          <pre><code id="source-code">Loading sourceâ€¦</code></pre>
+        </div>
+        <p id="source-message" class="source-message" role="status"></p>
+        <p class="source-more">Other files: <a href="./source/aoc.hpp">aoc.hpp</a> Â· <a href="./source/runner.cpp">runner.cpp</a> Â· <a href="./source/CMakeLists.txt">CMakeLists.txt</a></p>
+      </section>
+    </div>
+    <p class="credit">Unofficial solutions for <a href="https://adventofcode.com/2026">Advent of Code 2026</a>.</p>
+  </main>
+  {{ partial "footer.html" . }}
+</body>
+</html>

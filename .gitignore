@@ -1,0 +1,6 @@
+.vs/
+.tools/
+build/
+dist/
+inputs/
+*.user
