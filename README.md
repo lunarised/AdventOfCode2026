@@ -22,6 +22,8 @@ cmake --build build/native --config Release
 
 On Windows, use `aoc2026.exe`. With a Visual Studio generator it is under `build/native/Release/`; with Ninja it is directly under `build/native/`. You can also pipe input to standard input. Put personal inputs in `inputs/`, which is Git-ignored.
 
+The runner shows a separate solve time for each part. Timing starts after the input has been split into lines, so it excludes file reading and input preparation.
+
 ## WebAssembly and Hugo package
 
 Activate Emscripten in your terminal first. On macOS/Linux, source `emsdk_env.sh`. On Windows, use Command Prompt and run `call .tools\emsdk\emsdk_env.bat` from the project root. Then:
@@ -59,7 +61,8 @@ The AoC repository is public, so the website workflow can check it out without a
 
 1. Copy `templates/dayNN.cpp` to `src/days/day01.cpp` (then `day02.cpp`, and so on).
 2. Change its namespace to match the filename, such as `namespace day01`.
-3. Implement `aoc::Result solve(std::string_view input)` and return both answers as strings.
-4. Rebuild the native executable and Hugo package.
+3. Implement `std::string solve1(const aoc::Input& input)` and `std::string solve2(const aoc::Input& input)`, returning one answer from each. `aoc::Input` is a vector of strings, one per input line. Empty lines are retained, and a final newline does not add an extra line.
+4. Add optional variants such as `std::string solve1Branchless(const aoc::Input& input)` or `solve2Fast` in the same day namespace. Any function whose name starts with `solve1` or `solve2` and has that signature is discovered when CMake configures and is run with its own answer and solve time.
+5. Rebuild the native executable and Hugo package. Editing a day source causes CMake to rescan its functions on the next build.
 
 CMake discovers `day00.cpp` through `day12.cpp` automatically. Each rebuilt package includes the current day's code for the page's source viewer. Keep private puzzle inputs out of `src/`; only source files are copied into the public package.

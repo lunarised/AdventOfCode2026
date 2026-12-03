@@ -1,15 +1,19 @@
 #include "aoc.hpp"
 
 #include <string>
-#include <string_view>
 
 // Copy this file to src/days/day01.cpp, change the namespace, and implement both parts.
-// The input is the complete text from the browser or standard input.
+// Each function receives the input split into lines, without newline characters.
 namespace dayNN {
 
-aoc::Result solve(std::string_view input) {
+std::string solve1(const aoc::Input& input) {
   (void)input;
-  return {"TODO", "TODO"};
+  return "TODO";
+}
+
+std::string solve2(const aoc::Input& input) {
+  (void)input;
+  return "TODO";
 }
 
 }  // namespace dayNN

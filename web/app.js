@@ -11,6 +11,10 @@ const elements = {
   runButton: document.querySelector("#run-button"),
   partOne: document.querySelector("#part-one"),
   partTwo: document.querySelector("#part-two"),
+  partOneTime: document.querySelector("#part-one-time"),
+  partTwoTime: document.querySelector("#part-two-time"),
+  partOneVariants: document.querySelector("#part-one-variants"),
+  partTwoVariants: document.querySelector("#part-two-variants"),
   runMessage: document.querySelector("#run-message"),
   sourceCode: document.querySelector("#source-code"),
   sourceFilename: document.querySelector("#source-filename"),
@@ -42,8 +46,34 @@ function setEngineStatus(message, state = "loading") {
 function resetResults(message = "Run the solution to see its answers.") {
   elements.partOne.textContent = "—";
   elements.partTwo.textContent = "—";
+  elements.partOneTime.textContent = "";
+  elements.partTwoTime.textContent = "";
+  elements.partOneVariants.replaceChildren();
+  elements.partTwoVariants.replaceChildren();
   elements.runMessage.textContent = message;
   elements.runMessage.dataset.state = "idle";
+}
+
+function formatSolveTime(milliseconds) {
+  return milliseconds > 0 && milliseconds < 0.001
+    ? "<0.001 ms"
+    : `${milliseconds.toFixed(3)} ms`;
+}
+
+function renderVariants(variants) {
+  for (const variant of variants) {
+    const card = document.createElement("div");
+    card.className = "result-card";
+    const name = document.createElement("span");
+    name.textContent = variant.name;
+    const answer = document.createElement("output");
+    answer.textContent = variant.answer;
+    const time = document.createElement("small");
+    time.className = "solve-time";
+    time.textContent = `Solve time: ${formatSolveTime(variant.ms)}`;
+    card.append(name, answer, time);
+    (variant.part === 1 ? elements.partOneVariants : elements.partTwoVariants).append(card);
+  }
 }
 
 function startWorker() {
@@ -71,6 +101,9 @@ function startWorker() {
       } else {
         elements.partOne.textContent = data.result.part1;
         elements.partTwo.textContent = data.result.part2;
+        elements.partOneTime.textContent = `Solve time: ${formatSolveTime(data.result.part1Ms)}`;
+        elements.partTwoTime.textContent = `Solve time: ${formatSolveTime(data.result.part2Ms)}`;
+        renderVariants(data.result.variants ?? []);
         elements.runMessage.textContent = "Completed in your browser.";
         elements.runMessage.dataset.state = "success";
       }

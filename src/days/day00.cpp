@@ -3,19 +3,22 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 
 // Starter demo, not an Advent of Code puzzle answer.
 // Part 1 counts nonempty lines; part 2 sums one integer per line.
 namespace day00 {
 
-aoc::Result solve(std::string_view input) {
-  std::istringstream lines{std::string(input)};
-  std::string line;
+std::string solve1(const aoc::Input& input) {
   long long count = 0;
-  long long sum = 0;
+  for (const auto& line : input) {
+    if (!line.empty()) ++count;
+  }
+  return std::to_string(count);
+}
 
-  while (std::getline(lines, line)) {
+std::string solve2(const aoc::Input& input) {
+  long long sum = 0;
+  for (const auto& line : input) {
     if (line.empty()) continue;
     std::istringstream number(line);
     long long value;
@@ -23,11 +26,10 @@ aoc::Result solve(std::string_view input) {
     if (!(number >> value) || (number >> extra)) {
       throw std::invalid_argument("Enter one integer per nonempty line.");
     }
-    ++count;
     sum += value;
   }
 
-  return {std::to_string(count), std::to_string(sum)};
+  return std::to_string(sum);
 }
 
 }  // namespace day00

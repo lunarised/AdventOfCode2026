@@ -43,8 +43,14 @@
       <section class="results-section" aria-labelledby="results-title">
         <h2 id="results-title">Answers</h2>
         <div class="result-grid">
-          <div class="result-card"><span>Part one</span><output id="part-one">â€”</output></div>
-          <div class="result-card"><span>Part two</span><output id="part-two">â€”</output></div>
+          <div class="part-results">
+            <div class="result-card"><span>Part one: solve1</span><output id="part-one">â€”</output><small id="part-one-time" class="solve-time"></small></div>
+            <div id="part-one-variants" class="variant-results"></div>
+          </div>
+          <div class="part-results">
+            <div class="result-card"><span>Part two: solve2</span><output id="part-two">â€”</output><small id="part-two-time" class="solve-time"></small></div>
+            <div id="part-two-variants" class="variant-results"></div>
+          </div>
         </div>
         <p id="run-message" class="run-message" role="status" aria-live="polite">Run the solution to see its answers.</p>
       </section>
