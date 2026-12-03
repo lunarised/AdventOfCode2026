@@ -1,11 +1,8 @@
 #include "aoc.hpp"
 
-#include <sstream>
-#include <stdexcept>
+
 #include <string>
 #include <vector>
-// Starter demo, not an Advent of Code puzzle answer.
-// Part 1 counts nonempty lines; part 2 sums one integer per line.
 namespace day03 {
 
 std::string solve1(const aoc::Input &input) {
@@ -20,14 +17,11 @@ std::string solve1(const aoc::Input &input) {
         for (std::size_t i = columnCount + 1; i < line.size(); i++) {
           if (line[i] == '#') { // We found another tree to the right
             std::size_t distance = i - columnCount;
-            //   for( int r = lineCount + 1; r < input.size(); r++) {
-
             if (lineCount + distance < input.size() &&
                 input[lineCount + distance][i] == '#' &&
                 input[lineCount + distance][columnCount] == '#') {
               squareCount++;
             }
-            // }
           }
         }
       }
