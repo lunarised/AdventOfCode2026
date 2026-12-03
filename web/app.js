@@ -23,8 +23,8 @@ const elements = {
   downloadSource: document.querySelector("#download-source"),
 };
 
-const demoInput = "12\n-3\n7\n";
 const drafts = new Map();
+const samples = new Map();
 let days = [];
 let totalDays = 12;
 let selectedDay = null;
@@ -55,9 +55,14 @@ function resetResults(message = "Run the solution to see its answers.") {
 }
 
 function formatSolveTime(milliseconds) {
-  return milliseconds > 0 && milliseconds < 0.001
-    ? "<0.001 ms"
-    : `${milliseconds.toFixed(3)} ms`;
+  if (milliseconds <= 0) return "below timer resolution";
+  if (milliseconds < 1) return `${(milliseconds * 1000).toPrecision(3)} µs`;
+  return `${milliseconds.toFixed(3)} ms`;
+}
+
+function solveTimeLabel(milliseconds, runs = 1) {
+  const label = runs > 1 ? `Average solve time (${runs.toLocaleString()} runs)` : "Solve time";
+  return `${label}: ${formatSolveTime(milliseconds)}`;
 }
 
 function renderVariants(variants) {
@@ -70,7 +75,7 @@ function renderVariants(variants) {
     answer.textContent = variant.answer;
     const time = document.createElement("small");
     time.className = "solve-time";
-    time.textContent = `Solve time: ${formatSolveTime(variant.ms)}`;
+    time.textContent = solveTimeLabel(variant.ms, variant.runs);
     card.append(name, answer, time);
     (variant.part === 1 ? elements.partOneVariants : elements.partTwoVariants).append(card);
   }
@@ -101,8 +106,8 @@ function startWorker() {
       } else {
         elements.partOne.textContent = data.result.part1;
         elements.partTwo.textContent = data.result.part2;
-        elements.partOneTime.textContent = `Solve time: ${formatSolveTime(data.result.part1Ms)}`;
-        elements.partTwoTime.textContent = `Solve time: ${formatSolveTime(data.result.part2Ms)}`;
+        elements.partOneTime.textContent = solveTimeLabel(data.result.part1Ms, data.result.part1Runs);
+        elements.partTwoTime.textContent = solveTimeLabel(data.result.part2Ms, data.result.part2Runs);
         renderVariants(data.result.variants ?? []);
         elements.runMessage.textContent = "Completed in your browser.";
         elements.runMessage.dataset.state = "success";
@@ -175,7 +180,7 @@ async function selectDay(id) {
   elements.runnerDescription.textContent = id === "day00"
     ? "A setup check: part one counts nonempty lines and part two sums their integers. This is not an Advent of Code answer."
     : "Paste your puzzle input below and run the compiled C++ solution.";
-  elements.input.value = drafts.get(id) ?? (id === "day00" ? demoInput : "");
+  elements.input.value = drafts.get(id) ?? samples.get(id) ?? "";
   elements.sourceFilename.textContent = `${id}.cpp`;
   elements.downloadSource.href = `./${day.source}`;
   elements.downloadSource.download = `${id}.cpp`;
@@ -241,6 +246,14 @@ async function initialize() {
     const response = await fetch("./days.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     ({ days, totalDays } = await response.json());
+    await Promise.all(days.filter(({ sample }) => sample).map(async (day) => {
+      try {
+        const sampleResponse = await fetch(`./${day.sample}`);
+        if (sampleResponse.ok) samples.set(day.id, await sampleResponse.text());
+      } catch {
+        // A missing optional sample leaves the input box empty.
+      }
+    }));
     renderDays();
     const requestedDay = new URL(location.href).searchParams.get("day");
     await selectDay(days.some(({ id }) => id === requestedDay) ? requestedDay : days.find(({ id }) => id !== "day00")?.id ?? "day00");

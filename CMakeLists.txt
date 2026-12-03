@@ -8,12 +8,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Every src/days/dayNN.cpp supplies solve1 and solve2. Other solve1*/solve2*
 # definitions with the same signature are discovered and run as variants.
 file(GLOB DAY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/days/day??.cpp")
+file(GLOB SAMPLE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/examples/day??.txt")
 list(SORT DAY_SOURCES)
 if(NOT DAY_SOURCES)
   message(FATAL_ERROR "Add at least one src/days/dayNN.cpp solution")
 endif()
 
-set(REGISTRY "#include \"aoc.hpp\"\n#include <chrono>\n#include <utility>\n\n")
+set(REGISTRY "#include \"aoc.hpp\"\n#include <utility>\n\n")
 set(MANIFEST "{\n  \"totalDays\": 12,\n  \"days\": [\n")
 set(DAY_NAMES "")
 set(FIRST_DAY TRUE)
@@ -50,21 +51,22 @@ foreach(DAY_SOURCE IN LISTS DAY_SOURCES)
   endif()
   set(FIRST_DAY FALSE)
   string(APPEND DAY_NAMES "${DAY_NAME}")
-  string(APPEND MANIFEST "    {\"id\": \"${DAY_NAME}\", \"source\": \"source/${DAY_NAME}.cpp\"}")
+  string(APPEND MANIFEST "    {\"id\": \"${DAY_NAME}\", \"source\": \"source/${DAY_NAME}.cpp\"")
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/examples/${DAY_NAME}.txt")
+    string(APPEND MANIFEST ", \"sample\": \"examples/${DAY_NAME}.txt\"")
+  endif()
+  string(APPEND MANIFEST "}")
 endforeach()
 string(APPEND MANIFEST "\n  ]\n}\n")
 string(APPEND REGISTRY "\nnamespace aoc {\n")
-string(APPEND REGISTRY "namespace {\nusing Clock = std::chrono::steady_clock;\nusing Solve = std::string (*)(const Input&);\n")
 string(APPEND REGISTRY "Result run_parts(Solve solve1, Solve solve2, const Input& input) {\n")
-string(APPEND REGISTRY "  const auto start1 = Clock::now();\n  auto part1 = solve1(input);\n  const auto end1 = Clock::now();\n")
-string(APPEND REGISTRY "  const auto start2 = Clock::now();\n  auto part2 = solve2(input);\n  const auto end2 = Clock::now();\n")
-string(APPEND REGISTRY "  return {std::move(part1), std::move(part2),\n")
-string(APPEND REGISTRY "          std::chrono::duration<double, std::milli>(end1 - start1).count(),\n")
-string(APPEND REGISTRY "          std::chrono::duration<double, std::milli>(end2 - start2).count(), {}};\n}\n")
+string(APPEND REGISTRY "  auto part1 = time_solve(solve1, input);\n  auto part2 = time_solve(solve2, input);\n")
+string(APPEND REGISTRY "  return {std::move(part1.answer), std::move(part2.answer),\n")
+string(APPEND REGISTRY "          part1.ms, part2.ms, part1.runs, part2.runs, {}};\n}\n")
 string(APPEND REGISTRY "void run_variant(Result& result, int part, std::string_view name, Solve solve, const Input& input) {\n")
-string(APPEND REGISTRY "  const auto start = Clock::now();\n  auto answer = solve(input);\n  const auto end = Clock::now();\n")
-string(APPEND REGISTRY "  result.variants.push_back({part, std::string(name), std::move(answer),\n")
-string(APPEND REGISTRY "      std::chrono::duration<double, std::milli>(end - start).count()});\n}\n}  // namespace\n")
+string(APPEND REGISTRY "  auto answer = time_solve(solve, input);\n")
+string(APPEND REGISTRY "  result.variants.push_back({part, std::string(name), std::move(answer.answer),\n")
+string(APPEND REGISTRY "      answer.ms, answer.runs});\n}\n")
 string(APPEND REGISTRY "bool solve_day(std::string_view day, const Input& input, Result& result) {\n")
 foreach(DAY_SOURCE IN LISTS DAY_SOURCES)
   get_filename_component(DAY_NAME "${DAY_SOURCE}" NAME_WE)
@@ -120,9 +122,15 @@ if(EMSCRIPTEN)
     list(APPEND SOURCE_COPIES
       COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${DAY_SOURCE}" "${STATIC_DIR}/source/${DAY_FILE}")
   endforeach()
+  set(SAMPLE_COPIES "")
+  foreach(SAMPLE_FILE IN LISTS SAMPLE_FILES)
+    get_filename_component(SAMPLE_NAME "${SAMPLE_FILE}" NAME)
+    list(APPEND SAMPLE_COPIES
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${SAMPLE_FILE}" "${STATIC_DIR}/examples/${SAMPLE_NAME}")
+  endforeach()
   add_custom_target(hugo_package ALL
-    COMMAND "${CMAKE_COMMAND}" -E rm -rf "${STATIC_DIR}/source"
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "${STATIC_DIR}/source" "${HUGO_DIR}/layouts/aoc" "${HUGO_DIR}/content/aoc"
+    COMMAND "${CMAKE_COMMAND}" -E rm -rf "${STATIC_DIR}/source" "${STATIC_DIR}/examples"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${STATIC_DIR}/source" "${STATIC_DIR}/examples" "${HUGO_DIR}/layouts/aoc" "${HUGO_DIR}/content/aoc"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/hugo/layouts/aoc/list.html" "${HUGO_DIR}/layouts/aoc/list.html"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/hugo/content/aoc/_index.md" "${HUGO_DIR}/content/aoc/_index.md"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/web/app.js" "${STATIC_DIR}/app.js"
@@ -135,6 +143,7 @@ if(EMSCRIPTEN)
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/src/runner.cpp" "${STATIC_DIR}/source/runner.cpp"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt" "${STATIC_DIR}/source/CMakeLists.txt"
     ${SOURCE_COPIES}
+    ${SAMPLE_COPIES}
     DEPENDS aoc2026
     COMMENT "Preparing the Hugo package in ${HUGO_DIR}"
   )

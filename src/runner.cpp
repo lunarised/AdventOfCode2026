@@ -1,18 +1,39 @@
 #include "aoc.hpp"
 
+#include <algorithm>
+#include <chrono>
 #include <exception>
+#include <iomanip>
 #include <iostream>
 #include <iterator>
+#include <locale>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten/html5.h>
+#endif
 
 #ifndef __EMSCRIPTEN__
 #include <fstream>
-#include <iomanip>
 #endif
 
 namespace aoc {
+
+namespace {
+
+double now_ms() {
+#ifdef __EMSCRIPTEN__
+  return emscripten_performance_now();
+#else
+  return std::chrono::duration<double, std::milli>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+#endif
+}
+
+}  // namespace
 
 Input split_lines(std::string_view input) {
   std::istringstream stream{std::string(input)};
@@ -23,6 +44,38 @@ Input split_lines(std::string_view input) {
     lines.push_back(line);
   }
   return lines;
+}
+
+TimedAnswer time_solve(Solve solve, const Input& input) {
+  const double start = now_ms();
+  auto answer = solve(input);
+  const double end = now_ms();
+  double ms = end - start;
+  unsigned runs = 1;
+
+#ifdef __EMSCRIPTEN__
+  // A single fast call can fall entirely within one browser clock tick.
+  constexpr double target_ms = 50.0;
+  constexpr unsigned max_runs = 1u << 20;
+  if (ms < target_ms) {
+    const double benchmark_start = now_ms();
+    double benchmark_end = benchmark_start;
+    unsigned batch = 1;
+    runs = 0;
+    while (runs < max_runs && benchmark_end - benchmark_start < target_ms) {
+      const unsigned count = std::min(batch, max_runs - runs);
+      for (unsigned i = 0; i < count; ++i) {
+        solve(input);
+      }
+      runs += count;
+      benchmark_end = now_ms();
+      batch = std::min(batch * 2, max_runs);
+    }
+    ms = (benchmark_end - benchmark_start) / runs;
+  }
+#endif
+
+  return {std::move(answer), ms, runs};
 }
 
 }  // namespace aoc
@@ -56,6 +109,13 @@ std::string json_string(std::string_view value) {
   return encoded;
 }
 
+std::string json_number(double value) {
+  std::ostringstream formatted;
+  formatted.imbue(std::locale::classic());
+  formatted << std::setprecision(12) << value;
+  return formatted.str();
+}
+
 }  // namespace
 
 extern "C" const char* aoc_run(const char* day, const char* input) {
@@ -67,8 +127,10 @@ extern "C" const char* aoc_run(const char* day, const char* input) {
     } else {
       response = "{\"part1\":" + json_string(result.part1) +
                  ",\"part2\":" + json_string(result.part2) +
-                 ",\"part1Ms\":" + std::to_string(result.part1_ms) +
-                 ",\"part2Ms\":" + std::to_string(result.part2_ms) +
+                 ",\"part1Ms\":" + json_number(result.part1_ms) +
+                 ",\"part2Ms\":" + json_number(result.part2_ms) +
+                 ",\"part1Runs\":" + std::to_string(result.part1_runs) +
+                 ",\"part2Runs\":" + std::to_string(result.part2_runs) +
                  ",\"variants\":[";
       bool first_variant = true;
       for (const auto& variant : result.variants) {
@@ -77,7 +139,8 @@ extern "C" const char* aoc_run(const char* day, const char* input) {
         response += "{\"part\":" + std::to_string(variant.part) +
                     ",\"name\":" + json_string(variant.name) +
                     ",\"answer\":" + json_string(variant.answer) +
-                    ",\"ms\":" + std::to_string(variant.ms) + "}";
+                    ",\"ms\":" + json_number(variant.ms) +
+                    ",\"runs\":" + std::to_string(variant.runs) + "}";
       }
       response += "]}";
     }

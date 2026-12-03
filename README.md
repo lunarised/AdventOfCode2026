@@ -23,6 +23,7 @@ cmake --build build/native --config Release
 On Windows, use `aoc2026.exe`. With a Visual Studio generator it is under `build/native/Release/`; with Ninja it is directly under `build/native/`. You can also pipe input to standard input. Put personal inputs in `inputs/`, which is Git-ignored.
 
 The runner shows a separate solve time for each part. Timing starts after the input has been split into lines, so it excludes file reading and input preparation.
+For fast browser solves, the runner repeats the solver for about 50 ms and shows the average time per call and the number of timed runs. This avoids displaying `0.000 ms` when a single call is shorter than the browser clock's resolution. Solver functions should be deterministic and avoid side effects because the browser may call them more than once.
 
 ## WebAssembly and Hugo package
 
@@ -38,7 +39,7 @@ The result is `build/web/hugo/`. It contains:
 ```text
 content/aoc/_index.md        Page title and URL
 layouts/aoc/list.html        Hugo page template
-static/aoc/                  JavaScript, WebAssembly, CSS, day list, and C++ source
+static/aoc/                  JavaScript, WebAssembly, CSS, day list, samples, and C++ source
 ```
 
 Copy the **contents** of `build/web/hugo/` into the root of the lunarised.com Hugo repository. For example, from this project root:
@@ -63,6 +64,7 @@ The AoC repository is public, so the website workflow can check it out without a
 2. Change its namespace to match the filename, such as `namespace day01`.
 3. Implement `std::string solve1(const aoc::Input& input)` and `std::string solve2(const aoc::Input& input)`, returning one answer from each. `aoc::Input` is a vector of strings, one per input line. Empty lines are retained, and a final newline does not add an extra line.
 4. Add optional variants such as `std::string solve1Branchless(const aoc::Input& input)` or `solve2Fast` in the same day namespace. Any function whose name starts with `solve1` or `solve2` and has that signature is discovered when CMake configures and is run with its own answer and solve time.
-5. Rebuild the native executable and Hugo package. Editing a day source causes CMake to rescan its functions on the next build.
+5. Put a public sample in `examples/dayNN.txt` to prefill the browser input for that day. Keep personal puzzle inputs in the ignored `inputs/` directory.
+6. Rebuild the native executable and Hugo package. Editing a day source or adding a sample causes CMake to rescan on the next build.
 
 CMake discovers `day00.cpp` through `day12.cpp` automatically. Each rebuilt package includes the current day's code for the page's source viewer. Keep private puzzle inputs out of `src/`; only source files are copied into the public package.
