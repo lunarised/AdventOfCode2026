@@ -2,7 +2,7 @@
 
 #include <string>
 #include <vector>
-
+#include <array>
 namespace day02 {
 
 std::vector<char> loop = {'r', 'o', 'y', 'g', 'b', 'v',
@@ -23,6 +23,42 @@ std::string solve1(const aoc::Input &input) {
   }
   return std::to_string(distance);
 }
+
+std::string solve1Branchless(const aoc::Input& input) {
+  static constexpr auto colorIndex = [] {
+    std::array<int, 256> index{};
+    index.fill(6);  // Unknown characters are ignored.
+    index['r'] = 0;
+    index['o'] = 1;
+    index['y'] = 2;
+    index['g'] = 3;
+    index['b'] = 4;
+    index['v'] = 5;
+    return index;
+  }();
+
+  // row: current colour. Column: next colour; column 6 is stray characters not mapped.
+  static constexpr int steps[6][7] = {
+      {6, 1, 2, 3, 4, 5, 0},
+      {5, 6, 1, 2, 3, 4, 0},
+      {4, 5, 6, 1, 2, 3, 0},
+      {3, 4, 5, 6, 1, 2, 0},
+      {2, 3, 4, 5, 6, 1, 0},
+      {1, 2, 3, 4, 5, 6, 0},
+  };
+
+  int distance = 0;
+  for (const auto& line : input) {
+    int position = 0;
+    for (unsigned char c : line) {
+      const int next = colorIndex[c];
+      distance += steps[position][next];
+      position += (next != 6) * (next - position);
+    }
+  }
+  return std::to_string(distance);
+}
+
 
 std::string solve2(const aoc::Input &input) {
   int distance = 0;
