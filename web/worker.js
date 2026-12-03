@@ -1,8 +1,14 @@
-import createAoCRunner from "./aoc2026.js";
+const assetVersion = new URL(import.meta.url).search;
 
-const runnerPromise = createAoCRunner({
-  locateFile: (file) => new URL(file, import.meta.url).href,
-});
+function assetUrl(path) {
+  const url = new URL(path, import.meta.url);
+  url.search = assetVersion;
+  return url;
+}
+
+const runnerPromise = import(assetUrl("./aoc2026.js").href).then(({ default: createAoCRunner }) =>
+  createAoCRunner({ locateFile: (file) => assetUrl(file).href }),
+);
 
 runnerPromise.then(
   () => self.postMessage({ type: "ready" }),

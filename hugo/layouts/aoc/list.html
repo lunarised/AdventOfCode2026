@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   {{ partial "head.html" . }}
+  {{ $assetVersion := now.UnixNano }}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="My Advent of Code 2026 solutions in C++, running in the browser.">
   <title>{{ .Title }} | lunarised.com</title>
-  <link rel="stylesheet" href="/aoc/style.css">
-  <script type="module" src="/aoc/app.js"></script>
+  <link rel="stylesheet" href="/aoc/style.css?v={{ $assetVersion }}">
+  <script type="module" src="/aoc/app.js?v={{ $assetVersion }}"></script>
 </head>
 <body>
   {{ partial "header.html" . }}
