@@ -49,7 +49,7 @@ Then run `hugo server` in the website repository and open `/aoc/`. Hugo uses its
 
 ## GitHub automation
 
-This project lives at [lunarised/advent-of-code-2026](https://github.com/lunarised/advent-of-code-2026) on the `main` branch. Push a new day here; you do not need to commit its generated files to the website repository.
+This project lives at [lunarised/AdventOfCode2026](https://github.com/lunarised/AdventOfCode2026) on the `main` branch. Push a new day here; you do not need to commit its generated files to the website repository.
 
 The workflow in `.github/workflows/notify-website.yml` sends an `aoc-updated` event to the private `lunarised/lunarised.com` repository after a push to `main`. Its `SITE_DISPATCH_TOKEN` secret authorizes that event. The website workflow then runs on the web server, checks out both repositories, builds the WebAssembly package with Emscripten, overlays its Hugo files, builds the site, and publishes it to nginx. A new day needs only a commit and push in this repository.
 
