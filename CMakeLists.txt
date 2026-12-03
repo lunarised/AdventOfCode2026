@@ -134,6 +134,7 @@ if(EMSCRIPTEN)
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/hugo/layouts/aoc/list.html" "${HUGO_DIR}/layouts/aoc/list.html"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/hugo/content/aoc/_index.md" "${HUGO_DIR}/content/aoc/_index.md"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/web/app.js" "${STATIC_DIR}/app.js"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/web/highlight.js" "${STATIC_DIR}/highlight.js"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/web/worker.js" "${STATIC_DIR}/worker.js"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/web/style.css" "${STATIC_DIR}/style.css"
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_BINARY_DIR}/days.json" "${STATIC_DIR}/days.json"

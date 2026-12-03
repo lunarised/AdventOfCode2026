@@ -41,6 +41,8 @@ function assetUrl(path) {
   return url;
 }
 
+const highlighter = import(assetUrl("./highlight.js")).catch(() => null);
+
 function labelFor(id) {
   return id === "day00" ? "Starter demo" : `Day ${id.slice(3)}`;
 }
@@ -205,8 +207,15 @@ async function selectDay(id) {
     const code = await response.text();
     if (selectedDay.id !== id) return;
     sourceText = code;
-    elements.sourceCode.textContent = code;
+    const module = await highlighter;
+    if (selectedDay.id !== id) return;
+    if (module) module.highlightCpp(code, elements.sourceCode);
+    else {
+      elements.sourceCode.textContent = code;
+      elements.sourceMessage.textContent = "Highlighting unavailable; showing plain source.";
+    }
   } catch (error) {
+    if (selectedDay.id !== id) return;
     elements.sourceCode.textContent = "Source unavailable.";
     elements.sourceMessage.textContent = `Could not load ${id}.cpp: ${error}`;
   }

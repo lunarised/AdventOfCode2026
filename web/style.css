@@ -23,6 +23,9 @@
   --aoc-heading: #363023;
   --aoc-panel: #a4a496;
   --aoc-light: #b8b8aa;
+  --aoc-code-comment: #314b40;
+  --aoc-code-string: #62401d;
+  --aoc-code-number: #514071;
   max-width: 1080px;
   margin: 0 auto;
   padding: 20px 20px 45px;
@@ -311,6 +314,34 @@
   color: var(--aoc-heading);
   font: 14px/1.5 Consolas, "Liberation Mono", monospace;
   tab-size: 2;
+}
+
+.aoc-page #source-code .token-keyword,
+.aoc-page #source-code .token-preprocessor {
+  color: var(--aoc-ink);
+  font-weight: 600;
+}
+
+.aoc-page #source-code .token-type,
+.aoc-page #source-code .token-comment {
+  color: var(--aoc-code-comment);
+}
+
+.aoc-page #source-code .token-comment {
+  font-style: italic;
+}
+
+.aoc-page #source-code .token-string {
+  color: var(--aoc-code-string);
+}
+
+.aoc-page #source-code .token-number {
+  color: var(--aoc-code-number);
+}
+
+.aoc-page #source-code .token-function {
+  color: var(--aoc-heading);
+  font-weight: 600;
 }
 
 .aoc-page .source-message {

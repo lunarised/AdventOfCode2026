@@ -68,3 +68,5 @@ The AoC repository is public, so the website workflow can check it out without a
 6. Rebuild the native executable and Hugo package. Editing a day source or adding a sample causes CMake to rescan on the next build.
 
 CMake discovers `day00.cpp` through `day12.cpp` automatically. Each rebuilt package includes the current day's code for the page's source viewer. Keep private puzzle inputs out of `src/`; only source files are copied into the public package.
+
+The source viewer highlights C++ in the browser with `web/highlight.js`; its token colours are scoped to the AoC page in `web/style.css`. To check the highlighter, run `node --test web/highlight.test.mjs`.
