@@ -51,11 +51,11 @@ The website's normal Hugo build produces the pages for nginx. Until the website 
 
 ## GitHub automation
 
-This folder is a local Git repository on `main`, with `origin` set to `https://github.com/lunarised/advent-of-code-2026.git`. Create an empty GitHub repository with that owner and name, choose its visibility, and leave GitHub's README, licence, and `.gitignore` options unchecked. Configure the secret below before the first push, then run `git push -u origin main`.
+This project lives at [lunarised/advent-of-code-2026](https://github.com/lunarised/advent-of-code-2026) on the `main` branch. Push a new day here; you do not need to commit its generated files to the website repository.
 
-The workflow in `.github/workflows/notify-website.yml` requests a lunarised.com rebuild after a push to this repository's `main` branch. It needs a `SITE_DISPATCH_TOKEN` secret with access to the private `lunarised/lunarised.com` repository. The website workflow must accept the `aoc-updated` `repository_dispatch` event, check out both repositories, build this project with Emscripten, copy `build/web/hugo/` into the website checkout, build Hugo, and deploy the result. The dispatch workflow alone does not deploy the site.
+The workflow in `.github/workflows/notify-website.yml` requests a lunarised.com rebuild after a push to this repository's `main` branch. Its `SITE_DISPATCH_TOKEN` secret has access to the private `lunarised/lunarised.com` repository. The website workflow must accept the `aoc-updated` `repository_dispatch` event, check out both repositories, build this project with Emscripten, copy `build/web/hugo/` into the website checkout, build Hugo, and deploy the result. The dispatch workflow alone does not deploy the site.
 
-If this AoC repository is private, the website workflow also needs a credential to check it out. Making the AoC repository public simplifies that step; keep personal inputs in the ignored `inputs/` directory either way.
+The AoC repository is public, so the website workflow can check it out without a separate credential. Keep personal inputs in the ignored `inputs/` directory.
 
 ## Add a day
 
