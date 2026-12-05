@@ -89,22 +89,27 @@ std::string solve2(const aoc::Input &input) {
     }
     buckets[value]++;
   }
-  int bot1 = 997;
-  int bot2 = 998;
-  int bot3 = 999;
-  for (const auto &count : buckets) {
+  int bot1 = -1;
+  int bot2 = -1;
+  int bot3 = -1;
+  for (int value = 0; value < static_cast<int>(buckets.size()); ++value) {
+    const int count = buckets[value];
     if (count == 0)
       continue;
-    if (count < buckets[bot1]) {
+    if (bot1 < 0 || count < buckets[bot1]) {
       bot3 = bot2;
       bot2 = bot1;
-      bot1 = &count - &buckets[0];
-    } else if (count < buckets[bot2]) {
+      bot1 = value;
+    } else if (bot2 < 0 || count < buckets[bot2]) {
       bot3 = bot2;
-      bot2 = &count - &buckets[0];
-    } else if (count < buckets[bot3]) {
-      bot3 = &count - &buckets[0];
+      bot2 = value;
+    } else if (bot3 < 0 || count < buckets[bot3]) {
+      bot3 = value;
     }
+  }
+
+  if (bot3 < 0) {
+    throw std::invalid_argument("Day 1 needs at least three distinct values.");
   }
 
   return std::to_string(bot1 * bot2 * bot3);
