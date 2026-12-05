@@ -107,6 +107,6 @@ std::string solve2NearlyBranchless(const aoc::Input &input) {
   for (const auto &line : input) {
     barcode += line;
   }
-  return solve1({barcode});
+  return solve1NearlyBranchless({barcode});
 }
 } // namespace day04
