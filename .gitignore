@@ -1,6 +1,7 @@
 .vs/
 .tools/
 build/
+compile_commands.json
 dist/
 inputs/
 *.user
