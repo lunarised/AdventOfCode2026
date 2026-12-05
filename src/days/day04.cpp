@@ -94,6 +94,28 @@ std::string solve1NearlyBranchless(const aoc::Input &input) {
   return std::to_string(price);
 }
 
+std::string solve1OptimizedForSolve2(const aoc::Input &input) {
+  long long price = 0;
+
+  for (const auto &line : input) {
+    for (std::size_t period = 1; period <= line.size(); ++period) {
+      bool valid = true;
+      for (std::size_t offset = 0; offset < period; ++offset) {
+        if (!checkAllMultiple(line, period, offset)) {
+          valid = false;
+          break;
+        }
+      }
+      if (valid) {
+        price += period;
+        break;
+      }
+    }
+  }
+
+  return std::to_string(price);
+}
+
 std::string solve2(const aoc::Input &input) {
   std::string barcode;
   for (const auto &line : input) {
@@ -108,5 +130,13 @@ std::string solve2NearlyBranchless(const aoc::Input &input) {
     barcode += line;
   }
   return solve1NearlyBranchless({barcode});
+}
+
+std::string solve2OptimizedForSolve2(const aoc::Input &input) {
+  std::string barcode;
+  for (const auto &line : input) {
+    barcode += line;
+  }
+  return solve1OptimizedForSolve2({barcode});
 }
 } // namespace day04
